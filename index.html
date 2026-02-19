@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Result VenomWhatsapp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #000;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: black;
+            border-radius: 12px;
+            box-shadow: 0 4px 25px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #880808, #000000);
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.6em;
+            margin-bottom: 12px;
+        }
+
+        header p {
+            font-size: 1.0em;
+            opacity: 0.92;
+        }
+
+        section {
+            padding: 35px 25px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        section:last-child { border-bottom: none; }
+
+        section h2 {
+            font-size: 1.9em;
+            margin-bottom: 22px;
+            color: #0d6efd;
+            border-left: 6px solid #0d6efd;
+            padding-left: 14px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 22px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #ffffff, #f8fbff);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+            border: 1px solid #e3eeff;
+            transition: all 0.25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+        }
+
+        .stat-title {
+            font-size: 1.15em;
+            color: #555;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-title i {
+            font-size: 1.5em;
+            color: #0d6efd;
+        }
+
+        .stat-value {
+            font-size: 2.4em;
+            font-weight: 700;
+            color: #0d6efd;
+        }
+
+        .stat-subtext {
+            font-size: 0.98em;
+            color: #6c757d;
+            margin-top: 10px;
+        }
+
+        /* Network Traffic Specific */
+        .network-container {
+            margin: 25px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border: 1px solid #dee2e6;
+        }
+
+        .network-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .network-item:last-child { border-bottom: none; }
+
+        .network-app {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .app-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .data-amount {
+            font-weight: bold;
+            min-width: 110px;
+            text-align: right;
+        }
+
+        .data-mobile { color: #198754; }
+        .data-wifi   { color: #0d6efd; }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0d6efd, #4dabf7);
+        }
+
+        /* Previous sections - compact style */
+        .chat-message {
+            padding: 12px 16px;
+            border-radius: 22px;
+            max-width: 78%;
+            margin: 8px 0;
+        }
+        .incoming  { background: #e0f7fa; margin-right: auto; }
+        .outgoing  { background: #d1e7dd; margin-left: auto; }
+
+        .call-item, .media-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        #map {
+            height: 260px;
+            background: #e9ecef;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.25em;
+            margin-top: 15px;
+        }
+
+        section {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s ease;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+        
+            .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 15px;
+    }
+
+    /* ==================== BUTTON STYLES ==================== */
+    .btn {
+        padding: 10px 20px;
+        font-size: 1.05em;
+        font-weight: 600;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 68px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .btn i { font-size: 1.3em; margin-bottom: 4px; }
+
+    .btn-download { background: linear-gradient(90deg, #28a745, #20c997); color: white; }
+    .btn-refresh  { background: linear-gradient(90deg, #0d6efd, #4dabf7); color: white; }
+    .btn-back     { background: linear-gradient(90deg, #6c757d, #adb5bd); color: white; }
+
+    .btn-text {
+        transition: opacity 0.4s ease;
+    }
+
+    /* ==================== PROGRESS BAR ==================== */
+    .progress-container {
+        width: 85%;
+        text-align: center;
+    }
+
+    .progress-bar {
+        height: 8px;
+        background: rgba(255,255,255,0.3);
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 6px 0 4px;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: white;
+        width: 0%;
+        transition: width 0.2s ease;
+        border-radius: 4px;
+    }
+
+    .progress-text {
+        font-size: 0.85em;
+        opacity: 0.9;
+    }
+
+    .btn.loading .btn-text { opacity: 0; }
+
+    /* ==================== NOTIFICATION ==================== */
+    .notification {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #28a745;
+        color: white;
+        padding: 16px 36px;
+        border-radius: 50px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 1.1em;
+        font-weight: 500;
+        z-index: 9999;
+        opacity: 0;
+        transform: translate(-50%, -30px);
+        transition: all 0.45s ease;
+    }
+
+    .notification.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+
+    .notification i { font-size: 1.7em; }
+
+    @media (max-width: 600px) {
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Result Tracking Venom</h1>
+            <p>19 Februari 2026 • 08:07 WIB</p>
+                        <p>IMEI 926381735682671</p>
+                                    <p>IPv4 11.333.180.189</p>
+        </header>
+
+        <!-- Battery & Screen Time (previous) -->
+        <section id="usage-section">
+            <h2>Penggunaan Baterai & Layar</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-battery-three-quarters"></i> Baterai Saat Ini</div>
+                    <div class="stat-value">76%</div>
+                    <div class="battery-container" style="height:44px; background:#e9ecef; border-radius:12px; overflow:hidden; margin:16px 0; position:relative;">
+                        <div style="height:100%; width:76%; background:linear-gradient(90deg,#28a745,#71dd8a);"></div>
+                        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); color:white; font-weight:bold; text-shadow:0 1px 3px #000;">76%</div>
+                    </div>
+                    <div class="stat-subtext">Terakhir dicas: 06:45 • Estimasi sisa: ~6 jam</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-mobile-screen"></i> Screen On Time</div>
+                    <div class="stat-value">4 jam 28 menit</div>
+                    <div class="stat-subtext">Hari ini • +18 menit dari kemarin</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEW: Network Traffic Statistics -->
+        <section id="network-section">
+            <h2>Statistik Trafik Jaringa</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-wifi"></i> Total WiFi</div>
+                    <div class="stat-value">1.84 GB</div>
+                    <div class="stat-subtext">↓ 1.42 GB • ↑ 420 MB</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-sim-card"></i> Total Mobile Data</div>
+                    <div class="stat-value">348 MB</div>
+                    <div class="stat-subtext">↓ 285 MB • ↑ 63 MB • Kuota tersisa: 4.2 GB</div>
+                </div>
+            </div>
+
+            <div class="network-container">
+                <h3 style="margin-bottom:18px; color:#444;">Aplikasi yang sering digunakan</h3>
+
+                <div class="network-item">
+                    <div class="network-app">
+                        <div class="app-badge" style="background:#e1306c;">IG</div>
+                        <div>Instagram</div>
+                    </div>
+                    <div>
+                        <div class="data-amount data-wifi">4.7 GB</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:98%"></div></div>
+                    </div>
+                </div>
+
+                <div class="network-item">
+                    <div class="network-app">
+                        <div class="app-badge" style="background:#1da1f2;">X</div>
+                        <div>X</div>
+                    </div>
+                    <div>
+                        <div class="data-amount data-wifi">415 MB</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:23%"></div></div>
+                    </div>
+                </div>
+
+                <div class="network-item">
+                    <div class="network-app">
+                        <div class="app-badge" style="background:#25d366;">WA</div>
+                        <div>WhatsApp</div>
+                    </div>
+                    <div>
+                        <div class="data-amount data-mobile">7.2 GB</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:90%"></div></div>
+                    </div>
+                </div>
+
+                <div class="network-item">
+                    <div class="network-app">
+                        <div class="app-badge" style="background:#ff5722;">YT</div>
+                        <div>YouTube</div>
+                    </div>
+                    <div>
+                        <div class="data-amount data-wifi">5 GB</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:92%"></div></div>
+                    </div>
+                </div>
+
+                <div class="network-item">
+                    <div class="network-app">
+                        <div class="app-badge" style="background:#0088cc;">TG</div>
+                        <div>Telegram</div>
+                    </div>
+                    <div>
+                        <div class="data-amount data-mobile">350 MB</div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:40%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Other sections (compact) -->
+        <section id="chat-section">
+            <h2>Log Chat Terbaru</h2>
+            <div class="chat-message incoming">Bangun belum nih?</div>
+            <div style="font-size:0.9em; color:#6c757d; text-align:right; margin:6px 0 18px;">08:02 WIB</div>
+            <div class="chat-message outgoing">Baru bangun, kenapa?</div>
+            <div style="font-size:0.9em; color:#6c757d; text-align:right; margin:6px 0 18px;">08:03 WIB</div>
+                        <div class="chat-message incoming">Gak apa apa tanya aja</div>
+            <div style="font-size:0.9em; color:#6c757d; text-align:right; margin:6px 0 18px;">08:02 WIB</div>
+            <div class="chat-message outgoing">Oh gitu</div>
+            <div style="font-size:0.9em; color:#6c757d; text-align:right; margin:6px 0 18px;">08:03 WIB</div>
+                        <div class="chat-message incoming">Jadi hari ini ?</div>
+            <div style="font-size:0.9em; color:#6c757d; text-align:right; margin:6px 0 18px;">08:02 WIB</div>
+            <div class="chat-message outgoing">Nanti aku kabarin ya</div>
+            <div style="font-size:0.9em; color:#6c757d; text-align:right; margin:6px 0 18px;">08:03 WIB</div>
+        </section>
+
+        <section id="call-section">
+            <h2>Log Panggilan</h2>
+            <div class="call-item">Keluar • +62 812-3456-7890 • 07:32 (4:55)</div>
+            <div class="call-item">Masuk • +62 821-9876-5432 • 07:51 (2:40)</div>
+                        <div class="call-item">Keluar • +62 812-3456-7890 • 07:32 (4:55)</div>
+            <div class="call-item">Masuk • +62 821-9876-5432 • 07:51 (2:40)</div>
+                        <div class="call-item">Keluar • +62 812-3456-7890 • 07:32 (4:55)</div>
+            <div class="call-item">Masuk • +62 821-9876-5432 • 07:51 (2:40)</div>
+                        <div class="call-item">Keluar • +62 812-3456-7890 • 07:32 (4:55)</div>
+            <div class="call-item">Masuk • +62 821-9876-5432 • 07:51 (2:40)</div>
+        </section>
+
+        <section id="location-section">
+            <h2>Lokasi Terakhir</h2>
+            <p><strong>Jakarta Pusat</strong> • Koordinat: -6.2088, 106.8456 • 08:05 WIB</p>
+            <div id="map">Press detail map</div>
+        </section>
+    </div>
+    
+    <div class="action-buttons">
+    <button id="btn-back" class="btn btn-back">
+        <i class="fas fa-arrow-left"></i> Kembali
+    </button>
+
+    <button id="btn-refresh" class="btn btn-refresh">
+        <i class="fas fa-sync-alt"></i> Perbarui Data
+    </button>
+
+    <button id="btn-download" class="btn btn-download">
+        <span class="btn-text"><i class="fas fa-download"></i> Download Result</span>
+        <span class="progress-container" style="display: none; width: 100%; margin-top: 8px;">
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <span class="progress-text">Memproses... 0%</span>
+        </span>
+    </button>
+</div>
+
+<!-- Notifikasi Sukses -->
+<div id="success-notification" class="notification success" style="display:none;">
+    <i class="fas fa-check-circle"></i>
+    <span>Data berhasil di-download!</span>
+</div>
+
+    <script>
+        // Simple fade-in on scroll / load
+        document.addEventListener('DOMContentLoaded', () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('section').forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+    
+    <script>
+// ====================== JAVASCRIPT ======================
+
+// Tombol Download dengan progress bar
+document.getElementById('btn-download').addEventListener('click', function() {
+    const btn = this;
+    const progressContainer = btn.querySelector('.progress-container');
+    const progressFill = btn.querySelector('.progress-fill');
+    const progressText = btn.querySelector('.progress-text');
+
+    btn.classList.add('loading');
+    progressContainer.style.display = 'block';
+    btn.disabled = true;
+
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += Math.random() * 12 + 4; // percepatan acak agar terlihat natural
+        if (progress > 100) progress = 100;
+
+        progressFill.style.width = progress + '%';
+        progressText.textContent = `Memproses dalam 78 menit... ${Math.floor(progress)}%`;
+
+        if (progress >= 100) {
+            clearInterval(interval);
+
+            // Selesai → tampilkan notifikasi
+            const notif = document.getElementById('success-notification');
+            notif.classList.add('show');
+
+            setTimeout(() => {
+                notif.classList.remove('show');
+            }, 3200);
+
+            // Reset tombol
+            setTimeout(() => {
+                btn.classList.remove('loading');
+                progressContainer.style.display = 'none';
+                progressFill.style.width = '0%';
+                progressText.textContent = 'Memproses... 0%';
+                btn.disabled = false;
+            }, 800);
+
+            // Di sini tempatkan logika download asli (contoh saja)
+            // alert('File sedang diunduh...');
+            // atau: window.location = 'path/to/your/file.zip';
+        }
+    }, 9080); // ~180ms per update → total ~2–3 detik
+});
+
+// Tombol Refresh
+document.getElementById('btn-refresh').addEventListener('click', function() {
+    this.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> Memuat ulang...';
+    this.disabled = true;
+
+    setTimeout(() => {
+        this.innerHTML = '<i class="fas fa-sync-alt"></i> Perbarui Data';
+        this.disabled = false;
+        alert('Data telah diperbarui (simulasi)');
+    }, 1800);
+});
+
+// Tombol Kembali
+document.getElementById('btn-back').addEventListener('click', function() {
+    if (confirm('Kembali ke halaman sebelumnya?')) {
+        window.history.back();
+    }
+});
+</script>
+</body>
+</html>
